@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TaskFlow Pro | Smart Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Auth Container (Login/Register) -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-tasks"></i>
+                <h2>TaskFlow Pro</h2>
+                <p>Manage your tasks like a pro</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Login</button>
+                <button class="auth-tab" data-tab="register">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="loginEmail" placeholder="Email address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+                <p class="auth-footer">Demo: demo@taskflow.com / any password</p>
+            </form>
+            
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="regName" placeholder="Full name" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="regEmail" placeholder="Email address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Password (min 6 characters)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-check-circle"></i>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm password" required>
+                </div>
+                <button type="submit" class="auth-btn">Create Account</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Main App Container (Hidden until login) -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-tasks"></i>
+                    <span>TaskFlow</span>
+                </div>
+                <button class="close-sidebar" id="closeSidebarBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="user-profile" id="userProfile">
+                <div class="avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-info-sidebar">
+                    <h4 id="sidebarUserName">User</h4>
+                    <p id="sidebarUserEmail">user@example.com</p>
+                </div>
+            </div>
+            
+            <div class="nav-categories">
+                <div class="nav-section-title">MAIN</div>
+                <div class="nav-item active" data-view="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-view="planner">
+                    <i class="fas fa-calendar-week"></i>
+                    <span>Planner</span>
+                </div>
+                <div class="nav-item" data-view="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendar</span>
+                </div>
+                
+                <div class="nav-section-title">CATEGORIES</div>
+                <div class="nav-item" data-view="planner" data-category="Work">
+                    <i class="fas fa-briefcase"></i>
+                    <span>Work</span>
+                </div>
+                <div class="nav-item" data-view="planner" data-category="Personal">
+                    <i class="fas fa-user"></i>
+                    <span>Personal</span>
+                </div>
+                <div class="nav-item" data-view="planner" data-category="Urgent">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Urgent</span>
+                </div>
+            </div>
+            
+            <button class="quick-add" id="globalQuickAdd">
+                <i class="fas fa-plus"></i>
+                <span>Quick Task</span>
+            </button>
+            
+            <div class="theme-selector">
+                <button class="theme-btn" data-theme="light">
+                    <i class="fas fa-sun"></i> Light
+                </button>
+                <button class="theme-btn" data-theme="dark">
+                    <i class="fas fa-moon"></i> Dark
+                </button>
+                <button class="theme-btn" data-theme="high-contrast">
+                    <i class="fas fa-adjust"></i> High
+                </button>
+            </div>
+            
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <button class="menu-toggle" id="menuToggleBtn">
+                    <i class="fas fa-bars"></i> Menu
+                </button>
+                <div class="page-title">
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="user-actions">
+                    <div class="notification-bell" id="notificationBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notifCount">0</span>
+                    </div>
+                    <div class="user-greeting" id="userGreeting">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userName">User</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view active-view">
+                <div class="stats-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>📊 Total Tasks</span>
+                            <i class="fas fa-list-check"></i>
+                        </div>
+                        <div class="stat-number" id="totalTasks">0</div>
+                        <div class="stat-label">tasks created</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span>⚠️ Urgent Deadlines</span>
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-number" id="urgentDeadlines">0</div>
+                        <div class="stat-label">due today</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span>🔥 Current Streak</span>
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="stat-number" id="currentStreak">0</div>
+                        <div class="stat-label">days completed</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span>✅ Completion Rate</span>
+                            <i class="fas fa-chart-simple"></i>
+                        </div>
+                        <div class="stat-number" id="completionRate">0%</div>
+                        <div class="stat-label">of total tasks</div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>📈 Task Status Distribution</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <span>✨ Daily Motivation</span>
+                            <i class="fas fa-quote-right"></i>
+                        </div>
+                        <p id="quoteText" class="quote-text">Loading inspiration...</p>
+                        <button id="refreshQuoteBtn" class="btn-primary">
+                            <i class="fas fa-sync-alt"></i> New Quote
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span>📋 Recent Activity</span>
+                    </div>
+                    <div id="recentActivity"></div>
+                </div>
+            </div>
+            
+            <!-- Planner View -->
+            <div id="plannerView" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <span>📝 Task Planner</span>
+                        <button id="addTaskPlannerBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> New Task
+                        </button>
+                    </div>
+                    <div id="taskListContainer"></div>
+                </div>
+            </div>
+            
+            <!-- Calendar View -->
+            <div id="calendarView" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <span>📅 Deadline Calendar</span>
+                    </div>
+                    <div id="dynamicCalendar"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal hidden">
+        <div class="modal-content">
+            <h3><i class="fas fa-tasks"></i> Task Details</h3>
+            <input type="text" id="taskTitle" placeholder="Task title *">
+            <textarea id="taskDesc" placeholder="Description (optional)" rows="3"></textarea>
+            <select id="taskCategory">
+                <option value="Work">💼 Work</option>
+                <option value="Personal">🏠 Personal</option>
+                <option value="Urgent">⚠️ Urgent</option>
+            </select>
+            <input type="date" id="taskDueDate">
+            <select id="taskStatus">
+                <option value="todo">📝 To-Do</option>
+                <option value="in-progress">⚡ In Progress</option>
+                <option value="completed">✅ Completed</option>
+            </select>
+            
+            <div id="subtasksArea">
+                <label><i class="fas fa-check-square"></i> Subtasks</label>
+                <div id="subtasksList"></div>
+                <button type="button" id="addSubtaskBtn" class="btn-secondary">
+                    <i class="fas fa-plus"></i> Add Subtask
+                </button>
+            </div>
+            
+            <div class="modal-buttons">
+                <button id="saveTaskBtn" class="btn-primary">Save Task</button>
+                <button id="closeModalBtn" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
